@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skim Deck — Native macOS Browser & Skimmer for Final Cut Pro Motion Templates</title>
+  <meta name="description" content="Browse, skim, play, audit, and organize thousands of Apple Motion & Final Cut Pro templates (.moti, .motn, .moef, .motr) in milliseconds. 100% native Swift for macOS." />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <style>
+    :root {
+      --bg: #0a0b0e;
+      --bg-elevated: rgba(255, 255, 255, 0.04);
+      --bg-glass: rgba(20, 22, 29, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --green: #22c55e;
+      --cyan: #06b6d4;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 520px at 50% -10%, rgba(249, 115, 22, 0.16), transparent 65%),
+        radial-gradient(700px 420px at 85% 20%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10, 11, 14, 0.76);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .lang-toggle button.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(249, 115, 22, 0.30);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #fb923c, #f97316);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-coffee {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.34);
+      color: #fbbf24;
+    }
+
+    .btn-coffee:hover {
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.30);
+      color: #fdba74;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .hero-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      margin: 0 auto 22px;
+      display: block;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #fff 20%, #fdba74 70%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hero-meta {
+      font-size: 13px;
+      color: #71717a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    /* Interactive Skimmer Preview Window */
+    .demo-window {
+      margin: 48px auto 0;
+      max-width: 960px;
+      background: #12141a;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      text-align: left;
+    }
+
+    .demo-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .tl { width: 11px; height: 11px; border-radius: 50%; }
+    .tl.r { background: #ef4444; }
+    .tl.y { background: #f59e0b; }
+    .tl.g { background: #22c55e; }
+
+    .demo-body {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      min-height: 290px;
+    }
+
+    .demo-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      border-right: 1px solid var(--border);
+    }
+
+    .skim-card {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b0c10;
+      border: 1px solid var(--border);
+      cursor: ew-resize;
+      user-select: none;
+    }
+
+    .skim-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45);
+    }
+
+    .skim-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #1c1f2b, #090a0e);
+    }
+
+    .skim-anim {
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 14px;
+      text-transform: uppercase;
+      transition: transform 0.03s linear, opacity 0.03s linear, filter 0.03s linear;
+      white-space: nowrap;
+    }
+
+    .skim-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .skim-card:hover .skim-line { opacity: 1; }
+
+    .skim-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .skim-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .skim-card:hover .skim-dot { background: #ef4444; }
+
+    .skim-tc {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.75);
+      opacity: 0;
+    }
+
+    .skim-card:hover .skim-tc { opacity: 1; }
+
+    .skim-caption {
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+
+    .skim-caption strong { display: block; font-size: 12px; }
+    .skim-caption span { color: var(--muted); font-size: 10.5px; }
+
+    .demo-inspector {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .insp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .insp-pill.clean { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
+    .insp-pill.fx { background: rgba(249, 115, 22, 0.14); color: #fb923c; }
+
+    .insp-box {
+      padding: 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .insp-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: var(--muted);
+    }
+
+    .insp-row b { color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Sections */
+    section { padding: 72px 0; }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: #fb923c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.015em;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .rm-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .rm-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .rm-tag.now { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .rm-tag.next { background: rgba(249, 115, 22, 0.16); color: #fdba74; }
+    .rm-tag.soon { background: rgba(6, 182, 212, 0.16); color: #67e8f9; }
+
+    .rm-item h3 { font-size: 17px; margin-bottom: 8px; }
+    .rm-item ul { list-style: none; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14px; }
+    .rm-item li::before { content: "• "; color: var(--accent); font-weight: 700; }
+
+    /* Install box */
+    .install-box {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #07080b;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #e5e7eb;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    /* Support CTA */
+    .support-banner {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.14), rgba(245, 158, 11, 0.06));
+      border: 1px solid rgba(249, 115, 22, 0.30);
+      border-radius: 20px;
+      padding: 40px 32px;
+      text-align: center;
+    }
+
+    .support-banner h2 { font-size: 28px; margin-bottom: 10px; }
+    .support-banner p { color: var(--muted); max-width: 580px; margin: 0 auto 24px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: #71717a;
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .roadmap-grid { grid-template-columns: 1fr; }
+      .demo-body { grid-template-columns: 1fr; }
+      .demo-grid { grid-template-columns: repeat(2, 1fr); border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="assets/app-icon.png" alt="Skim Deck Icon" />
+        <span>Skim Deck</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#roadmap" data-i18n="navRoadmap">Roadmap</a>
+        <a href="#install" data-i18n="navInstall">Install</a>
+        <a href="#support" data-i18n="navSupport">Support</a>
+      </div>
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+          <button id="btn-ru" onclick="setLang('ru')">RU</button>
+        </div>
+        <a id="nav-download" href="https://github.com/Weznovskii/skim-deck/releases/latest" class="btn btn-primary" style="padding: 8px 14px; font-size: 13.5px;" data-i18n="navDownload">Download Free</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <img class="hero-icon" src="assets/app-icon.png" alt="Skim Deck macOS App Icon" />
+        <div class="pill" data-i18n="heroBadge">Free Community Release v0.3.0 · Native Swift 6 for macOS</div>
+        <h1><span class="gradient-text" data-i18n="heroTitle">Browse, Skim & Organize 10,000+ Final Cut Pro Templates in Milliseconds</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          A lightning-fast native macOS browser for Apple Motion & Final Cut Pro (.moti, .motn, .moef, .motr). Skim outside FCP, audit FxPlug dependencies & missing fonts, and offload huge packs to external SSDs with symlinks.
+        </p>
+
+        <div class="hero-cta">
+          <a id="hero-download" href="https://github.com/Weznovskii/skim-deck/releases/latest" class="btn btn-primary" data-i18n="ctaDownload">
+            ↓ Download Free for macOS (.dmg)
+          </a>
+          <a id="hero-coffee" href="https://vvptools.vista.page" target="_blank" rel="noopener" class="btn btn-coffee" data-i18n="ctaCoffee">
+            ☕ Support Project
+          </a>
+          <a id="hero-github" href="https://github.com/Weznovskii/skim-deck/issues" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="ctaFeedback">
+            Feedback & Issues
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span data-i18n="metaSize">⚡ 2.9 MB Native SwiftUI (Zero Electron)</span>
+          <span data-i18n="metaMac"> macOS 14+ (Apple Silicon)</span>
+          <span data-i18n="metaFormats">.moti · .motn · .moef · .motr</span>
+        </div>
+
+        <!-- Interactive Skimming Simulation -->
+        <div class="demo-window">
+          <div class="demo-titlebar">
+            <div class="traffic-lights"><span class="tl r"></span><span class="tl y"></span><span class="tl g"></span></div>
+            <span data-i18n="demoHint">Move your cursor across the cards below to try FCP-style skimming</span>
+            <span>8,277 templates</span>
+          </div>
+          <div class="demo-body">
+            <div class="demo-grid" id="demo-grid">
+              <div class="skim-card active" data-name="Kinetic Bold Reveal" data-pack="Clean Modern Titles" data-clean="true" data-res="3840×2160" data-fps="30" data-font="SF Pro Display">
+                <div class="skim-stage">
+                  <div class="skim-anim" style="color: #fb923c;">KINETIC TITLE</div>
+                  <div class="skim-line"></div>
+                  <div class="skim-badge"><span class="skim-dot"></span>SKIM</div>
+                  <div class="skim-tc">0.0s / 4.0s</div>
+                </div>
+                <div class="skim-caption"><strong>Kinetic Bold Reveal</strong><span>Clean Modern Titles</span></div>
+              </div>
+
+              <div class="skim-card" data-name="Neon Glitch Opener" data-pack="Cyberpunk 3D Pack" data-clean="false" data-plugin="ProGlitch FxPlug" data-res="1920×1080" data-fps="24" data-font="Bebas Neue">
+                <div class="skim-stage" style="background: radial-gradient(circle, #1e1038, #08080e);">
+                  <div class="skim-anim" style="color: #38bdf8;">NEON GLITCH</div>
+                  <div class="skim-line"></div>
+                  <div class="skim-badge"><span class="skim-dot"></span>SKIM</div>
+                  <div class="skim-tc">0.0s / 4.0s</div>
+                </div>
+                <div class="skim-caption"><strong>Neon Glitch Opener</strong><span>Cyberpunk 3D Pack</span></div>
+              </div>
+
+              <div class="skim-card" data-name="Minimal Lower Third" data-pack="Editorial Essentials" data-clean="true" data-res="1920×1080" data-fps="60" data-font="Helvetica Neue">
+                <div class="skim-stage" style="background: radial-gradient(circle, #162420, #090b0c);">
+                  <div class="skim-anim" style="color: #4ade80;">LOWER THIRD</div>
+                  <div class="skim-line"></div>
+                  <div class="skim-badge"><span class="skim-dot"></span>SKIM</div>
+                  <div class="skim-tc">0.0s / 4.0s</div>
+                </div>
+                <div class="skim-caption"><strong>Minimal Lower Third</strong><span>Editorial Essentials</span></div>
+              </div>
+            </div>
+
+            <div class="demo-inspector" id="demo-inspector">
+              <div style="font-weight: 700; font-size: 14px;" id="insp-title">Kinetic Bold Reveal</div>
+              <div class="insp-pill clean" id="insp-badge">✓ Clean Apple Motion Template</div>
+              <div class="insp-box">
+                <div class="insp-row"><span>Canvas</span><b id="insp-res">3840×2160</b></div>
+                <div class="insp-row"><span>Frame Rate</span><b id="insp-fps">30 fps</b></div>
+                <div class="insp-row"><span>Font Audit</span><b id="insp-font" style="color: #4ade80;">SF Pro Display ✓</b></div>
+              </div>
+              <div style="color: var(--muted); font-size: 11px;" data-i18n="inspNote">
+                Instant XML (ozml) inspection without launching Apple Motion or Final Cut Pro.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="featTitle">Built for Editors with Huge Template Libraries</h2>
+          <p data-i18n="featSub">Stop scrolling through laggy FCPX browsers or burning 100 GB of internal Mac SSD storage.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">▶</div>
+            <h3 data-i18n="f1Title">0ms Skimming & 30fps Spacebar</h3>
+            <p data-i18n="f1Desc">Scrub across cards or the Inspector preview with synchronized red skimmer lines. Press Spacebar for smooth 30fps Loop playback.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔍</div>
+            <h3 data-i18n="f2Title">FxPlug & Missing Font Audit</h3>
+            <p data-i18n="f2Desc">Instantly parses ozml XML without opening Motion: detect 3rd-party FxPlug dependencies, missing macOS fonts, layers, and published FCP controls.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">💾</div>
+            <h3 data-i18n="f3Title">External SSD & NAS Vaults</h3>
+            <p data-i18n="f3Desc">Keep massive packs on external SSDs or SMB shares. Install to FCP via Copy or Symlink, or relocate local packs off your internal drive safely.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">⭐</div>
+            <h3 data-i18n="f4Title">Favorites & Fast Search</h3>
+            <p data-i18n="f4Desc">Scans 8,000+ templates (including UUID .localized folders) in ~2.5s. Star favorite templates and whole packs split cleanly across all 4 types.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🎞</div>
+            <h3 data-i18n="f5Title">Ultra-Light Preview Cache</h3>
+            <p data-i18n="f5Desc">Renders single templates via Apple Compressor (ProRes Proxy 1-Pass, Hardware HEVC, or Custom preset) into tiny HEIC sprite sheets + HEVC clips.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3 data-i18n="f6Title">100% Native Swift 6</h3>
+            <p data-i18n="f6Desc">Built purely with SwiftUI, AVFoundation, CoreText, and ImageIO. No Electron, no Python, no background bloat — just 2.9 MB download.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="rmTitle">Public Roadmap</h2>
+          <p data-i18n="rmSub">Skim Deck is actively evolving with feedback from the Final Cut Pro community.</p>
+        </div>
+        <div class="roadmap-grid">
+          <div class="rm-item">
+            <span class="rm-tag now" data-i18n="rmNow">Available Now · v0.3.0</span>
+            <h3 data-i18n="rm1Title">Core Library Browser, Vaults & Audit</h3>
+            <ul>
+              <li data-i18n="rm1a">Instant scanning of Titles, Generators, Effects & Transitions</li>
+              <li data-i18n="rm1b">Synchronized skimming, Spacebar playback & Loop</li>
+              <li data-i18n="rm1c">Clean Motion vs FxPlug + missing fonts inspector</li>
+              <li data-i18n="rm1d">External SSD / SMB vaults, Copy/Symlink install & Relocate</li>
+              <li data-i18n="rm1e">Single-template Apple Compressor rendering + Live Log (⌘L)</li>
+            </ul>
+          </div>
+
+          <div class="rm-item">
+            <span class="rm-tag next" data-i18n="rmNext">Coming Next</span>
+            <h3 data-i18n="rm2Title">FCPX Express Pack Render & AI Automation</h3>
+            <ul>
+              <li data-i18n="rm2a">⚡ FCPX Express Render — render entire packs (30–200 templates) in 1 minute via native FCPX Metal timeline (no Compressor needed)</li>
+              <li data-i18n="rm2b">🤖 Built-in Native MCP Server (28 tools) for AI assistants to edit Motion XML, clone layers & build custom packs</li>
+              <li data-i18n="rm2c">One-click Apple Developer notarized updates</li>
+            </ul>
+          </div>
+
+          <div class="rm-item">
+            <span class="rm-tag soon" data-i18n="rmSoon1">Planned · v0.4</span>
+            <h3 data-i18n="rm3Title">Brand Kit Studio & FCP Library Cleaner</h3>
+            <ul>
+              <li data-i18n="rm3a">Visual User Templates: swap fonts, color palettes & logos locally without opening Motion</li>
+              <li data-i18n="rm3b">FCP Library Cleaner: reclaim gigabytes of Render / Proxy / Optimized media from .fcpbundle</li>
+              <li data-i18n="rm3c">Read-only template usage audit across your FCP libraries</li>
+            </ul>
+          </div>
+
+          <div class="rm-item">
+            <span class="rm-tag soon" data-i18n="rmSoon2">Planned · v0.5+</span>
+            <h3 data-i18n="rm4Title">Local AI Visual Search</h3>
+            <ul>
+              <li data-i18n="rm4a">100% on-device Apple Vision & CoreML visual search («minimal white lower third», «neon glitch»)</li>
+              <li data-i18n="rm4b">Dominant color palette search across your entire template vault</li>
+              <li data-i18n="rm4c">Smart collections & cross-NLE template conversion</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="instTitle">Quick Installation</h2>
+          <p data-i18n="instSub">Drag into Applications and start browsing your Motion Templates immediately.</p>
+        </div>
+        <div class="install-box">
+          <p style="font-size: 14.5px; color: var(--muted);" data-i18n="instNote">
+            Because this early community preview is not yet Apple-notarized, macOS Gatekeeper may warn about an unidentified developer on first launch. After dragging <strong>Skim Deck.app</strong> to <strong>Applications</strong>, run this one-line command in Terminal once:
+          </p>
+          <div class="code-row">
+            <code id="xattr-cmd">xattr -cr "/Applications/Skim Deck.app"</code>
+            <button class="copy-btn" id="copy-cmd" onclick="copyCmd()" data-i18n="copyBtn">Copy</button>
+          </div>
+          <p style="font-size: 13px; color: #71717a; margin-top: 12px;" data-i18n="instTip">
+            Inside the app, press <strong>⌘?</strong> anytime to open the built-in interactive bilingual Help Center (EN / RU).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support -->
+    <section id="support">
+      <div class="container">
+        <div class="support-banner">
+          <h2 data-i18n="supTitle">Enjoying Skim Deck?</h2>
+          <p data-i18n="supDesc">
+            Skim Deck Community Edition is completely free. If it saves you time in Final Cut Pro and you'd like to accelerate development of FCPX Express, Brand Kit Studio, and Apple notarization, you can support the project with a coffee.
+          </p>
+          <div class="hero-cta" style="margin-bottom: 0;">
+            <a id="footer-coffee" href="https://vvptools.vista.page" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="supBtn">
+              ☕ Support Project (VVP Tools)
+            </a>
+            <a id="footer-download" href="https://github.com/Weznovskii/skim-deck/releases/latest" class="btn btn-secondary" data-i18n="ctaDownloadShort">
+              ↓ Download v0.3.0 (.dmg)
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Skim Deck · Built with Swift 6 & SwiftUI for Final Cut Pro Editors</div>
+      <div class="footer-links">
+        <a href="https://github.com/Weznovskii/skim-deck/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Weznovskii/skim-deck/issues" target="_blank" rel="noopener">Issues & Ideas</a>
+        <a href="https://vvptools.vista.page" target="_blank" rel="noopener">Support / VVP Tools</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      en: {
+        navFeatures: "Features",
+        navRoadmap: "Roadmap",
+        navInstall: "Install",
+        navSupport: "Support",
+        navDownload: "Download Free",
+        heroBadge: "Free Community Release v0.3.0 · Native Swift 6 for macOS",
+        heroTitle: "Browse, Skim & Organize 10,000+ Final Cut Pro Templates in Milliseconds",
+        heroSub: "A lightning-fast native macOS browser for Apple Motion & Final Cut Pro (.moti, .motn, .moef, .motr). Skim outside FCP, audit FxPlug dependencies & missing fonts, and offload huge packs to external SSDs with symlinks.",
+        ctaDownload: "↓ Download Free for macOS (.dmg)",
+        ctaDownloadShort: "↓ Download v0.3.0 (.dmg)",
+        ctaCoffee: "☕ Support Project",
+        ctaFeedback: "Feedback & Issues",
+        metaSize: "⚡ 2.9 MB Native SwiftUI (Zero Electron)",
+        metaMac: " macOS 14+ (Apple Silicon)",
+        metaFormats: ".moti · .motn · .moef · .motr",
+        demoHint: "Move your cursor across the cards below to try FCP-style skimming",
+        inspNote: "Instant XML (ozml) inspection without launching Apple Motion or Final Cut Pro.",
+        featTitle: "Built for Editors with Huge Template Libraries",
+        featSub: "Stop scrolling through laggy FCPX browsers or burning 100 GB of internal Mac SSD storage.",
+        f1Title: "0ms Skimming & 30fps Spacebar",
+        f1Desc: "Scrub across cards or the Inspector preview with synchronized red skimmer lines. Press Spacebar for smooth 30fps Loop playback.",
+        f2Title: "FxPlug & Missing Font Audit",
+        f2Desc: "Instantly parses ozml XML without opening Motion: detect 3rd-party FxPlug dependencies, missing macOS fonts, layers, and published FCP controls.",
+        f3Title: "External SSD & NAS Vaults",
+        f3Desc: "Keep massive packs on external SSDs or SMB shares. Install to FCP via Copy or Symlink, or relocate local packs off your internal drive safely.",
+        f4Title: "Favorites & Fast Search",
+        f4Desc: "Scans 8,000+ templates (including UUID .localized folders) in ~2.5s. Star favorite templates and whole packs split cleanly across all 4 types.",
+        f5Title: "Ultra-Light Preview Cache",
+        f5Desc: "Renders single templates via Apple Compressor (ProRes Proxy 1-Pass, Hardware HEVC, or Custom preset) into tiny HEIC sprite sheets + HEVC clips.",
+        f6Title: "100% Native Swift 6",
+        f6Desc: "Built purely with SwiftUI, AVFoundation, CoreText, and ImageIO. No Electron, no Python, no background bloat — just 2.9 MB download.",
+        rmTitle: "Public Roadmap",
+        rmSub: "Skim Deck is actively evolving with feedback from the Final Cut Pro community.",
+        rmNow: "Available Now · v0.3.0",
+        rmNext: "Coming Next",
+        rmSoon1: "Planned · v0.4",
+        rmSoon2: "Planned · v0.5+",
+        rm1Title: "Core Library Browser, Vaults & Audit",
+        rm1a: "Instant scanning of Titles, Generators, Effects & Transitions",
+        rm1b: "Synchronized skimming, Spacebar playback & Loop",
+        rm1c: "Clean Motion vs FxPlug + missing fonts inspector",
+        rm1d: "External SSD / SMB vaults, Copy/Symlink install & Relocate",
+        rm1e: "Single-template Apple Compressor rendering + Live Log (⌘L)",
+        rm2Title: "FCPX Express Pack Render & AI Automation",
+        rm2a: "⚡ FCPX Express Render — render entire packs (30–200 templates) in 1 minute via native FCPX Metal timeline (no Compressor needed)",
+        rm2b: "🤖 Built-in Native MCP Server (28 tools) for AI assistants to edit Motion XML, clone layers & build custom packs",
+        rm2c: "One-click Apple Developer notarized updates",
+        rm3Title: "Brand Kit Studio & FCP Library Cleaner",
+        rm3a: "Visual User Templates: swap fonts, color palettes & logos locally without opening Motion",
+        rm3b: "FCP Library Cleaner: reclaim gigabytes of Render / Proxy / Optimized media from .fcpbundle",
+        rm3c: "Read-only template usage audit across your FCP libraries",
+        rm4Title: "Local AI Visual Search",
+        rm4a: "100% on-device Apple Vision & CoreML visual search («minimal white lower third», «neon glitch»)",
+        rm4b: "Dominant color palette search across your entire template vault",
+        rm4c: "Smart collections & cross-NLE template conversion",
+        instTitle: "Quick Installation",
+        instSub: "Drag into Applications and start browsing your Motion Templates immediately.",
+        instNote: "Because this early community preview is not yet Apple-notarized, macOS Gatekeeper may warn about an unidentified developer on first launch. After dragging Skim Deck.app to Applications, run this one-line command in Terminal once:",
+        copyBtn: "Copy",
+        instTip: "Inside the app, press ⌘? anytime to open the built-in interactive bilingual Help Center (EN / RU).",
+        supTitle: "Enjoying Skim Deck?",
+        supDesc: "Skim Deck Community Edition is completely free. If it saves you time in Final Cut Pro and you'd like to accelerate development of FCPX Express, Brand Kit Studio, and Apple notarization, you can support the project with a coffee.",
+        supBtn: "☕ Support Project (VVP Tools)"
+      },
+      ru: {
+        navFeatures: "Функции",
+        navRoadmap: "Роадмап",
+        navInstall: "Установка",
+        navSupport: "Поддержать",
+        navDownload: "Скачать бесплатно",
+        heroBadge: "Бесплатный Community-релиз v0.3.0 · Нативный Swift 6 для macOS",
+        heroTitle: "Скимминг, аудит и порядок в 10 000+ шаблонах Final Cut Pro за миллисекунды",
+        heroSub: "Молниеносный нативный браузер шаблонов Apple Motion и Final Cut Pro (.moti, .motn, .moef, .motr). Скимминг вне FCP, проверка FxPlug и шрифтов, вынос тяжёлых паков на внешний SSD через симлинки.",
+        ctaDownload: "↓ Скачать бесплатно для macOS (.dmg)",
+        ctaDownloadShort: "↓ Скачать v0.3.0 (.dmg)",
+        ctaCoffee: "☕ Поддержать проект",
+        ctaFeedback: "Идеи и баги",
+        metaSize: "⚡ 2.9 МБ нативный SwiftUI (без Electron)",
+        metaMac: " macOS 14+ (Apple Silicon)",
+        metaFormats: ".moti · .motn · .moef · .motr",
+        demoHint: "Поводи курсором по карточкам ниже — попробуй скимминг как в FCPX",
+        inspNote: "Мгновенный разбор XML (ozml) без запуска Apple Motion и Final Cut Pro.",
+        featTitle: "Создано для монтажёров с огромными библиотеками плагинов",
+        featSub: "Хватит ждать тормозной браузер FCPX и забивать 100 ГБ на внутреннем SSD Mac.",
+        f1Title: "Скимминг 0 мс и плавный Пробел 30fps",
+        f1Desc: "Веди курсор по карточке или правому превью с синхронной красной линией скиммера. Нажми Пробел для плавного Loop-воспроизведения.",
+        f2Title: "Аудит FxPlug и пропавших шрифтов",
+        f2Desc: "Мгновенно читает ozml XML без открытия Motion: показывает сторонние FxPlug-плагины, отсутствующие шрифты macOS, слои и контролы FCP.",
+        f3Title: "Внешние SSD, NAS (SMB) и симлинки",
+        f3Desc: "Храни гигантские паки на внешнем SSD или сетевом диске. Ставь в FCP копией или симлинком и переноси локальные паки в один клик.",
+        f4Title: "Избранное и быстрый поиск",
+        f4Desc: "Сканирует 8 000+ шаблонов (включая .localized UUID-папки) за ~2.5 сек. Избранные шаблоны и целые паки разбиты по 4 типам.",
+        f5Title: "Сверхлёгкий кэш превью",
+        f5Desc: "Рендер выбранных шаблонов по одному через Apple Compressor (ProRes Proxy 1-Pass, Hardware HEVC или свой пресет) в лёгкие HEIC-спрайты + HEVC.",
+        f6Title: "100% нативный Swift 6",
+        f6Desc: "Чистые SwiftUI, AVFoundation, CoreText и ImageIO. Без Electron, Python и фонового мусора — дистрибутив весит всего 2.9 МБ.",
+        rmTitle: "Публичный Roadmap",
+        rmSub: "Skim Deck активно развивается вместе с комьюнити Final Cut Pro.",
+        rmNow: "Доступно сейчас · v0.3.0",
+        rmNext: "В ближайших релизах",
+        rmSoon1: "В планах · v0.4",
+        rmSoon2: "В планах · v0.5+",
+        rm1Title: "Браузер библиотеки, хранилища и аудит",
+        rm1a: "Мгновенное сканирование Titles, Generators, Effects и Transitions",
+        rm1b: "Синхронный скимминг, Пробел (30fps) и Loop",
+        rm1c: "Инспектор Clean Motion vs FxPlug + проверка шрифтов",
+        rm1d: "Внешние SSD / SMB, установка Copy/Symlink и Relocate",
+        rm1e: "Одиночный рендер через Apple Compressor + живой Render Log (⌘L)",
+        rm2Title: "FCPX Express Батч-рендер и ИИ-автоматизация",
+        rm2a: "⚡ FCPX Express Render — рендер целых паков (30–200 шаблонов) за 1 минуту через нативный Metal-таймлайн FCPX (вообще без Compressor)",
+        rm2b: "🤖 Встроенный нативный MCP-сервер (28 инструментов) для редактирования Motion XML, клонирования слоёв и сборки паков через ИИ",
+        rm2c: "Нотаризованные сборки Apple Developer ID",
+        rm3Title: "Brand Kit Studio и очистка библиотек FCP",
+        rm3a: "Локальные User Templates: смена шрифтов, палитры и логотипов в один клик без открытия Motion",
+        rm3b: "FCP Library Cleaner: очистка десятков ГБ Render / Proxy / Optimized медиа из .fcpbundle",
+        rm3c: "Безопасная диагностика используемых шаблонов в проектах FCP",
+        rm4Title: "Локальный ИИ-поиск по картинке",
+        rm4a: "Поиск по смыслу на Apple Vision и CoreML («минималистичный титр», «неоновый глитч») прямо на Mac",
+        rm4b: "Поиск шаблонов по доминирующим цветам",
+        rm4c: "Умные коллекции и кросс-NLE конвертация",
+        instTitle: "Быстрая установка",
+        instSub: "Перетащи в Программы (Applications) и сразу открывай свою библиотеку Motion Templates.",
+        instNote: "Так как эта ранняя community-версия ещё не нотаризована Apple, macOS Gatekeeper при первом запуске может предупредить о неизвестном разработчике. Перетащи Skim Deck.app в Applications и один раз выполни команду в Терминале:",
+        copyBtn: "Копировать",
+        instTip: "Внутри приложения в любой момент нажми ⌘?, чтобы открыть встроенный интерактивный справочник (RU / EN).",
+        supTitle: "Нравится Skim Deck?",
+        supDesc: "Community-версия полностью бесплатна. Если приложение экономит тебе время в Final Cut Pro и ты хочешь поддержать разработку FCPX Express, Brand Kit Studio и нотаризации Apple — угости автора кофе.",
+        supBtn: "☕ Поддержать проект (VVP Tools)"
+      }
+    };
+
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      localStorage.setItem("skimdeck_lang", lang);
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-ru").classList.toggle("active", lang === "ru");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    function copyCmd() {
+      const txt = document.getElementById("xattr-cmd").textContent;
+      navigator.clipboard.writeText(txt);
+      const btn = document.getElementById("copy-cmd");
+      const old = btn.textContent;
+      btn.textContent = document.documentElement.lang === "ru" ? "Скопировано!" : "Copied!";
+      setTimeout(() => (btn.textContent = old), 1600);
+    }
+
+    // Interactive skimming simulation on Hero demo cards
+    document.querySelectorAll(".skim-card").forEach((card) => {
+      const line = card.querySelector(".skim-line");
+      const tc = card.querySelector(".skim-tc");
+      const anim = card.querySelector(".skim-anim");
+
+      function selectCard() {
+        document.querySelectorAll(".skim-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        document.getElementById("insp-title").textContent = card.dataset.name;
+        document.getElementById("insp-res").textContent = card.dataset.res;
+        document.getElementById("insp-fps").textContent = card.dataset.fps + " fps";
+        const badge = document.getElementById("insp-badge");
+        const fontEl = document.getElementById("insp-font");
+        if (card.dataset.clean === "true") {
+          badge.className = "insp-pill clean";
+          badge.textContent = "✓ Clean Apple Motion Template";
+          fontEl.style.color = "#4ade80";
+          fontEl.textContent = card.dataset.font + " ✓";
+        } else {
+          badge.className = "insp-pill fx";
+          badge.textContent = "⚠ Uses 3rd-Party Plugin (" + card.dataset.plugin + ")";
+          fontEl.style.color = "#f87171";
+          fontEl.textContent = card.dataset.font + " (MISSING)";
+        }
+      }
+
+      card.addEventListener("mouseenter", selectCard);
+      card.addEventListener("click", selectCard);
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const p = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        line.style.left = (p * 100).toFixed(1) + "%";
+        tc.textContent = (p * 4.0).toFixed(1) + "s / 4.0s";
+        const scale = 0.78 + Math.sin(p * Math.PI) * 0.34;
+        const shift = (p - 0.5) * 34;
+        const blur = Math.abs(p - 0.5) > 0.38 ? 2 : 0;
+        anim.style.transform = `translateX(${shift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        anim.style.opacity = (0.35 + Math.sin(p * Math.PI) * 0.65).toFixed(2);
+        anim.style.filter = `blur(${blur}px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        anim.style.transform = "translateX(0) scale(1)";
+        anim.style.opacity = "1";
+        anim.style.filter = "none";
+      });
+    });
+
+    // Auto-detect Russian browser locale on first visit, otherwise English
+    const saved = localStorage.getItem("skimdeck_lang");
+    if (saved === "ru" || saved === "en") {
+      setLang(saved);
+    } else if ((navigator.language || "").toLowerCase().startsWith("ru")) {
+      setLang("ru");
+    }
+  </script>
+</body>
+</html>
