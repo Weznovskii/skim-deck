@@ -20,9 +20,9 @@
 
 ## Why Skim Deck?
 
-Final Cut Pro's built-in template browser slows down once you accumulate thousands of Titles, Generators, Effects, and Transitions — and keeping all packs on your internal Mac SSD eats 50–150 GB fast.
+Once you accumulate thousands of Titles, Generators, Effects, and Transitions in `Motion Templates.localized`, finding the right asset, auditing missing fonts/FxPlugs, and keeping 50–150 GB off your internal Mac SSD quickly becomes a headache.
 
-**Skim Deck** is a 100% native **Swift 6 + SwiftUI** macOS app (just **2.9 MB** download — zero Electron, zero Python):
+**Skim Deck** is a 100% native **Swift 6 + SwiftUI** Universal macOS app (**Apple Silicon & Intel, macOS 13+ Ventura** — zero Electron, zero Python, built-in **Sparkle 2** auto-updates):
 
 - **⚡ Instant Library Scanner:** Scans 8,000+ templates (including `.localized` UUID folders) in ~2.5 seconds.
 - **▶ 0ms Skimming & 30fps Spacebar Playback:** Scrub across cards or the right Inspector with synchronized FCP-style skimmer lines, or press `Space` for smooth Loop playback.
@@ -33,9 +33,9 @@ Final Cut Pro's built-in template browser slows down once you accumulate thousan
 
 ---
 
-## Quick Installation (macOS 14+ · Apple Silicon)
+## Quick Installation (macOS 13+ Ventura · Universal: Apple Silicon & Intel)
 
-1. Download **`Skim-Deck-v0.3.0-macOS.dmg`** from [**Releases**](https://github.com/Weznovskii/skim-deck/releases/latest).
+1. Download **`Skim-Deck-v0.3.1-macOS.dmg`** from [**Releases**](https://github.com/Weznovskii/skim-deck/releases/latest).
 2. Drag **`Skim Deck.app`** into your **`Applications`** folder.
 3. Because this early Community Edition is not yet Apple-notarized, run this command once in Terminal if macOS Gatekeeper warns about an unidentified developer:
 
@@ -43,13 +43,13 @@ Final Cut Pro's built-in template browser slows down once you accumulate thousan
 xattr -cr "/Applications/Skim Deck.app"
 ```
 
-4. Launch **Skim Deck** and press **`⌘?`** anytime for the interactive Help Center (EN / RU).
+4. Launch **Skim Deck** and press **`⌘?`** anytime for the interactive Help Center (EN / RU). Future updates arrive automatically via **Sparkle 2** (`Skim Deck → Check for Updates…`).
 
 ---
 
 ## Roadmap
 
-- **Now (`v0.3.0` Community Edition):** Library browser, skimming & Spacebar Loop, FxPlug & missing font audit, External SSD/SMB Vaults & Symlinks, single-template Compressor render, Live Render Log (`⌘L`).
+- **Now (`v0.3.1` Community Edition):** Universal macOS 13+ binary, off-Main-Thread browsing & thumbnail decoding, skimming & Spacebar Loop, FxPlug & missing font audit, External SSD/SMB Vaults & Symlinks, single-template Compressor render, Sparkle 2 auto-updates, Live Render Log (`⌘L`).
 - **Coming Next:**
   - ⚡ **FCPX Express Pack Render** — render entire packs (30–200 templates) in ~1 minute via native FCPX Metal timeline (no Compressor needed).
   - 🤖 **Built-in Native MCP Server** — AI automation for editing Motion XML, cloning layers, and building custom packs.
