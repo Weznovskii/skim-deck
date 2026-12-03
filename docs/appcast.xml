@@ -6,24 +6,26 @@
     <description>Official updates for Skim Deck (macOS 13+ Universal).</description>
     <language>en</language>
     <item>
-      <title>Skim Deck v0.3.1</title>
-      <pubDate>Sun, 29 Nov 2026 04:44:26 +0000</pubDate>
-      <sparkle:version>4</sparkle:version>
-      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+      <title>Skim Deck v0.3.4</title>
+      <pubDate>Wed, 02 Dec 2026 11:35:00 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.3.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
-        <h3>What's New in Skim Deck v0.3.1</h3>
+        <h3>What's New in Skim Deck v0.3.4</h3>
         <ul>
-          <li><strong>Zero Main-Thread Blocking:</strong> Thumbnail &amp; HEIC sprite decoding plus template filtering now run completely off the Main Thread for silky-smooth browsing across 8,000+ templates.</li>
-          <li><strong>Sidebar Clickability Fix:</strong> Full-row hit targets across Library, Vaults, and Categories.</li>
-          <li><strong>Universal Binary + macOS 13 Ventura:</strong> Now runs natively on both Apple Silicon and Intel Macs (macOS 13+).</li>
-          <li><strong>Sparkle 2 Auto-Updater:</strong> Built-in 1-click update checking (Skim Deck &rarr; Check for Updates…).</li>
+          <li><strong>Intel Mac ProRes Proxy Fix:</strong> Preview presets are now cloned from the native Compressor settings installed on your Mac, so ProRes Proxy renders work on Intel Macs and older Compressor versions (no more &ldquo;software not installed&rdquo; rejection).</li>
+          <li><strong>Utility / No-Visual Detection (automatic at scan):</strong> Keyers, audio analyzers (SilenceScout) and other non-visual assets are flagged automatically while scanning, skipped in render, and explained in the Inspector. Mark any asset as Utility via right-click.</li>
+          <li><strong>Real Preview-Image Rendering:</strong> Effects &amp; transitions now render against the template&rsquo;s own preview image (large.png), keeping its native black background and real content so the effect action is clearly visible.</li>
+          <li><strong>Built-in FCP Templates:</strong> Apple&rsquo;s built-in Final Cut Pro templates are browsable as a dedicated Built-in source (no longer shown as External) and marked with an Apple badge.</li>
+          <li><strong>Cleaner Previews:</strong> Empty Drop Zone placeholder arrows are removed from title previews.</li>
+          <li><strong>Finder Tags:</strong> Assign / remove native macOS Finder tags via right-click or the Inspector editor; consistent colors on cards and Inspector.</li>
         </ul>
       ]]></description>
       <enclosure
-        url="https://github.com/Weznovskii/skim-deck/releases/download/v0.3.1/Skim-Deck-v0.3.1-macOS.dmg"
-        sparkle:edSignature="tJC7dEnIu0tnW67DBEAfCbZTkOIvOHbZM88HMOzVqwxBhJ7sH3EwXqr/302v4FyXStquEJvX2TvrxSb5nIPOCQ=="
-        length="5054674"
+        url="https://github.com/Weznovskii/skim-deck/releases/download/v0.3.4/Skim-Deck-v0.3.4-macOS.dmg"
+        sparkle:edSignature="Y+urLbjRi1/bec7dSytAn1w2lY+tAtXrMFg3qxOd3DajvMfAaeIG26WojzbFlblE4HNxywPrc3/iEVIxg43SCA=="
+        length="6302323"
         type="application/octet-stream" />
     </item>
   </channel>
