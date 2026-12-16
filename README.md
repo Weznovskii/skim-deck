@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://weznovskii.github.io/skim-deck/"><strong>🌐 Website</strong></a> ·
-  <a href="https://github.com/Weznovskii/skim-deck/releases/latest"><strong>↓ Download Free v0.3.4 (.dmg)</strong></a> ·
+  <a href="https://github.com/Weznovskii/skim-deck/releases/latest"><strong>↓ Download Free v0.4.0 (.dmg)</strong></a> ·
   <a href="https://github.com/Weznovskii/skim-deck/issues"><strong>🐛 Feedback &amp; Issues</strong></a> ·
   <a href="https://vvptools.vista.page"><strong>☕ Support (VVP Tools)</strong></a>
 </p>
@@ -24,8 +24,9 @@ Once you accumulate thousands of Titles, Generators, Effects, and Transitions in
 
 **Skim Deck** is a 100% native **Swift 6 + SwiftUI** Universal macOS app (**Apple Silicon & Intel, macOS 13+ Ventura** — zero Electron, zero Python, built-in auto-updates):
 
-- **⚡ Instant Library Scanner & Built-in FCP Discovery:** Scans 8,000+ templates (including `.localized` UUID folders and Apple's **Built-in** FCP templates) in seconds, with zero main-thread blocking.
-- **▶ 0ms Skimming & 30fps Spacebar Playback:** Scrub across cards or the right Inspector with synchronized FCP-style skimmer lines, or press `Space` for smooth Loop playback.
+- **⚡ Live GPU Skimming (Zero Pre-Rendering):** Hover over any `.moti`, `.motn`, `.moef`, or `.motr` template to skim it live in real time on your Metal GPU — plus a 1-click **Compressor** button right in the Inspector whenever a complex 3rd-party plugin needs Apple Compressor.
+- **▶ Live Hover-Preview & 30fps Spacebar Playback:** Hovering any card in the grid updates the large Inspector preview live, or press `Space` for smooth Loop playback.
+- **💾 External SSD, SMB Vaults & 6-Level Drilldown:** Connect external SSDs, SMB shares, or deeply nested pack folders (up to 6 levels deep). Pull packs into FCP on demand via APFS Copy, or relocate your entire `Motion Templates.localized` folder off your internal SSD with a verified root symlink.
 - **📂 FCP-Style `<theme>` Subcategories & Sorting:** Automatically groups packs into clean FCP subcategories (*Calls*, *Players*, *2D/3D Titles*) and sorts by Name, Date Modified, or Category off the main thread.
 - **🏷 2-Way macOS Finder Tags & Multi-Selection:** Assign or remove 7 macOS color tags right in the Inspector or in Finder with live two-way sync and crisp card dots. Use `⌘+Click`, `⇧+Click`, and `⌘A` for bulk actions.
 - **🔍 Deep `ozml` XML Audit & Utility Detection:** Instantly flags **Clean Apple Motion** vs **3rd-Party FxPlug** dependencies, checks **missing macOS fonts** via CoreText, and auto-detects **Utility / No-Visual** assets.
@@ -37,7 +38,7 @@ Once you accumulate thousands of Titles, Generators, Effects, and Transitions in
 
 ## Quick Installation (macOS 13+ Ventura · Universal: Apple Silicon & Intel)
 
-1. Download **`Skim-Deck-v0.3.4-macOS.dmg`** from [**Releases**](https://github.com/Weznovskii/skim-deck/releases/latest).
+1. Download **`Skim-Deck-v0.4.0-macOS.dmg`** from [**Releases**](https://github.com/Weznovskii/skim-deck/releases/latest).
 2. Drag **`Skim Deck.app`** into your **`Applications`** folder.
 3. Because this Community Edition is not yet Apple-notarized, run this command once in Terminal if macOS Gatekeeper warns about an unidentified developer:
 
@@ -53,3 +54,5 @@ xattr -cr "/Applications/Skim Deck.app"
 
 - Found a bug or have a feature request? Open an issue in [**Issues**](https://github.com/Weznovskii/skim-deck/issues).
 - If Skim Deck saves you editing time, you can support ongoing development at [**vvptools.vista.page**](https://vvptools.vista.page).
+
+> **Community & Future Pro:** Skim Deck Community is free forever. A paid one-time Pro edition (no subscription) with advanced features is planned for v1.0 to fund Apple notarization and ongoing development. Everyone who donates early gets a free Pro license at launch.
