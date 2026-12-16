@@ -6,13 +6,13 @@
     <description>Official updates for Skim Deck (macOS 13+ Universal).</description>
     <language>en</language>
     <item>
-      <title>Skim Deck v0.3.4</title>
-      <pubDate>Wed, 02 Dec 2026 11:35:00 +0000</pubDate>
-      <sparkle:version>6</sparkle:version>
-      <sparkle:shortVersionString>0.3.4</sparkle:shortVersionString>
+      <title>Skim Deck v0.4.0</title>
+      <pubDate>Sun, 06 Dec 2026 05:52:56 +0000</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
-        <h3>What's New in Skim Deck v0.3.4</h3>
+        <h3>What's New in Skim Deck v0.4.0</h3>
         <ul>
           <li><strong>Intel Mac ProRes Proxy Fix:</strong> Preview presets are now cloned from the native Compressor settings installed on your Mac, so ProRes Proxy renders work on Intel Macs and older Compressor versions (no more &ldquo;software not installed&rdquo; rejection).</li>
           <li><strong>Utility / No-Visual Detection (automatic at scan):</strong> Keyers, audio analyzers (SilenceScout) and other non-visual assets are flagged automatically while scanning, skipped in render, and explained in the Inspector. Mark any asset as Utility via right-click.</li>
@@ -23,9 +23,9 @@
         </ul>
       ]]></description>
       <enclosure
-        url="https://github.com/Weznovskii/skim-deck/releases/download/v0.3.4/Skim-Deck-v0.3.4-macOS.dmg"
-        sparkle:edSignature="Y+urLbjRi1/bec7dSytAn1w2lY+tAtXrMFg3qxOd3DajvMfAaeIG26WojzbFlblE4HNxywPrc3/iEVIxg43SCA=="
-        length="6302323"
+        url="https://github.com/Weznovskii/skim-deck/releases/download/v0.4.0/Skim-Deck-v0.4.0-macOS.dmg"
+        sparkle:edSignature="ZAFmnW1xYLcIxpke82gPONk+IdiYN2P/MswuididsLGTImmLAxF6Wpb38Cif36p2I2NJBy+fbVn4vq6fYMUKDA=="
+        length="7284413"
         type="application/octet-stream" />
     </item>
   </channel>
