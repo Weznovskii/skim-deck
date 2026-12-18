@@ -1,3 +1,7 @@
+
+
+
+
 <p align="center">
   <img src="docs/assets/app-icon.png" width="110" height="110" alt="Skim Deck Icon" />
 </p>
@@ -15,6 +19,8 @@
   <a href="https://github.com/Weznovskii/skim-deck/issues"><strong>🐛 Feedback &amp; Issues</strong></a> ·
   <a href="https://vvptools.vista.page"><strong>☕ Support (VVP Tools)</strong></a>
 </p>
+
+https://github.com/user-attachments/assets/c53df3b3-ffef-4109-a758-6505580b9239
 
 ---
 
